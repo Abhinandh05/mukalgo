@@ -1,0 +1,57 @@
+---
+description: MukalGo Project Rules — enforced for all AI-assisted edits in this codebase
+globs: ["src/**/*.tsx", "src/**/*.ts", "src/**/*.css", "docs/adr/**/*.md", ".storybook/**"]
+---
+
+# MukalGo — IDE & AI Rules
+
+## 1. Component Size Limit (**CRITICAL**)
+- **Every component file in `src/components/` MUST NOT exceed 100 lines of code.**
+- If a component grows beyond 100 lines, split it into focused sub-components in the same directory.
+- Pages in `src/app/` follow the same 100-line cap. Extract repeated UI into reusable components.
+
+## 2. Folder Topology (DO NOT violate)
+```
+src/
+├── app/           → Next.js App Router pages only (no business logic, no raw data)
+├── components/    → Reusable, presentational UI components only
+├── constants/     → Static data arrays/objects (services, pricing, timeline, etc.)
+└── styles/        → globals.css only — no per-component CSS files
+```
+- **Never** place data/constants directly inside page files.
+- **Never** create nested component folders unless grouping is clearly justified.
+- **Never** import from `app/` into `components/` (one-way dependency: app → components → constants).
+
+## 3. Styling Rules
+- Use **Tailwind CSS utility classes only** — no inline `style={}` props.
+- No CSS Modules (`.module.css`), no `styled-components`, no `emotion`.
+- Design tokens (colors, fonts, spacing) live in `src/styles/globals.css` as CSS custom properties.
+  - Approved color palette: `#1a5c2e` (primary/deep Kerala green), `#f0f7ee` (secondary/soft mint), `#4caf50` (accent/Kerala green), `#f7fbf5` (bg). Button tokens: `--color-btn-primary: #4caf50`, `--color-btn-primary-text: #ffffff`.
+- Approved fonts: **Inter** (body) and **Poppins** (headings) — both loaded in `src/app/layout.tsx`.
+
+## 4. Font & Style Change Policy (**STORYBOOK SYNC REQUIRED**)
+- Adding a **new Google Font**: update `src/app/layout.tsx` AND `.storybook/preview.ts` decorators.
+- Changing a **design token** (color, font, spacing) in `globals.css`: update the affected component's `.stories.tsx` to reflect the new visual.
+- Every new UI component MUST have a companion `src/components/ComponentName.stories.tsx` created simultaneously.
+
+## 5. ADR Policy (**MANDATORY on architectural changes**)
+- Any decision that affects: tech stack, folder structure, third-party library adoption, API patterns, or component architecture → **must produce a new ADR**.
+- ADR file naming: `docs/adr/NNNN-short-title.md` (zero-padded, e.g. `0004-add-framer-motion.md`).
+- After creating the ADR file, **update `docs/adr/README.md`** to add a row to the ADR index table.
+- ADR template to follow: `docs/adr/TEMPLATE.md`.
+
+## 6. TypeScript Rules
+- `strict: true` is enabled — no `any` types allowed without explicit justification comment.
+- No `// @ts-ignore` or `// @ts-nocheck` without a written explanation of why it is necessary.
+- All component props must be typed with explicit TypeScript interfaces or types.
+
+## 7. Import Order
+1. React / Next.js core
+2. Third-party libraries
+3. Internal `@/components/*`
+4. Internal `@/constants/*`
+5. Internal `@/styles/*`
+
+## 8. Storybook
+- Run `npm run storybook` to verify all stories render before committing any UI changes.
+- Each story must demonstrate the component's key variants (e.g., highlighted vs. default for PricingCard).
